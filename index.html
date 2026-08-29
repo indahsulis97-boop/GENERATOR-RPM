@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator Rencana Pembelajaran Mendalam (RPM)</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0284c7',
+              600: '#0284c7',
+              700: '#0369a1',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: white !important; font-size: 11pt; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+      .page-break { page-break-before: always; }
+      table { page-break-inside: auto; }
+      tr { page-break-inside: avoid; page-break-after: auto; }
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="h-full font-sans text-slate-800 flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-indigo-900 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="bg-indigo-600 p-2 rounded-lg text-white shadow">
+          <i class="fa-solid fa-brain text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold leading-tight">Generator RPM Deep Learning</h1>
+          <p class="text-xs text-indigo-200">Mindful, Meaningful, & Joyful Learning • Kurikulum Merdeka 2025/2026</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center space-x-3">
+        <button id="btnLoadPreset" onclick="loadMathPreset()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-medium text-xs sm:text-sm rounded-lg shadow transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Muat Contoh Mat K4</span>
+        </button>
+        <button id="btnOpenApiKey" onclick="openApiKeyModal()" class="px-3 py-1.5 bg-indigo-800 hover:bg-indigo-700 text-indigo-100 font-medium text-xs sm:text-sm rounded-lg border border-indigo-700 transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-key"></i>
+          <span id="apiKeyStatusLabel">API Key Gemini</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left Column: Input Controls & Settings -->
+    <section class="lg:col-span-5 space-y-5 no-print">
+      
+      <!-- Input Card -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-100 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+          <h2 class="font-semibold text-slate-800 text-sm flex items-center space-x-2">
+            <i class="fa-solid fa-sliders text-indigo-600"></i>
+            <span>Parameter Pembelajaran</span>
+          </h2>
+          <span class="text-xs font-medium px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-full">Formulir Input</span>
+        </div>
+
+        <form id="rpmForm" onsubmit="handleGenerateSubmit(event)" class="p-4 space-y-4 text-xs sm:text-sm">
+          
+          <!-- Identitas -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Mata Pelajaran</label>
+              <input type="text" id="mapel" required value="Matematika" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Jenjang & Kelas</label>
+              <input type="text" id="kelas" required value="Kelas 4 / SD" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Bab & Subbab -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Bab / Unit</label>
+              <input type="text" id="bab" required value="Bab 1" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1">Subbab / Topik</label>
+              <input type="text" id="subbab" required value="Bilangan Cacah Sampai 10.000" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Capaian Pembelajaran -->
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Capaian Pembelajaran (CP 2025)</label>
+            <textarea id="cpText" rows="3" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-xs leading-relaxed" placeholder="Masukkan ringkasan Capaian Pembelajaran...">Memiliki pemahaman dan intuisi bilangan (number sense) pada bilangan cacah sampai 10.000; membaca, menulis, membandingkan, dan mengurutkan bilangan; menentukan dan menggunakan nilai tempat; melakukan komposisi dan dekomposisi bilangan cacah sampai 10.000.</textarea>
+          </div>
+
+          <!-- Profil Lulusan -->
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Dimensi Profil Lulusan (Pilih 3-4)</label>
+            <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              <label class="flex items-center space-x-2 cursor-pointer">
+                <input type="checkbox" name="profil" value="Penalaran Kritis" checked class="rounded text-indigo-600">
+                <span>Penalaran Kritis</span>
+              </label>
+              <label class="flex items-center space-x-2 cursor-pointer">
+                <input type="checkbox" name="profil" value="Kreativitas" checked class="rounded text-indigo-600">
+                <span>Kreativitas</span>
+              </label>
+              <label class="flex items-center space-x-2 cursor-pointer">
+                <input type="checkbox" name="profil" value="Kolaborasi" checked class="rounded text-indigo-600">
+                <span>Kolaborasi</span>
+              </label>
+              <label class="flex items-center space-x-2 cursor-pointer">
+                <input type="checkbox" name="profil" value="Kemandirian" class="rounded text-indigo-600">
+                <span>Kemandirian</span>
+              </label>
+              <label class="flex items-center space-x-2 cursor-pointer">
+                <input type="checkbox" name="profil" value="Keimanan & Ketakwaan" class="rounded text-indigo-600">
+                <span>Iman & Taqwa</span>
+              </label>
+              <label class="flex items-center space-x-2 cursor-pointer">
+                <input type="checkbox" name="profil" value="Komunikasi" class="rounded text-indigo-600">
+                <span>Komunikasi</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Model & Strategi -->
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Model / Praktik Pedagogis</label>
+            <input type="text" id="pedagogis" value="Problem-Based Learning (PBL) & Concrete-Pictorial-Abstract (CPA)" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="pt-2 flex flex-col sm:flex-row gap-2">
+            <button type="submit" id="btnGenerateAi" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow transition flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Generate dengan Gemini AI</span>
+            </button>
+            <button type="button" onclick="renderFromCurrentInputs()" class="py-2.5 px-4 bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium rounded-lg transition flex items-center justify-center space-x-1.5">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span>Perbarui</span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Quick Guidance Box -->
+      <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-xs text-indigo-900 space-y-2">
+        <h3 class="font-semibold flex items-center space-x-1.5 text-indigo-950">
+          <i class="fa-solid fa-circle-info text-indigo-600"></i>
+          <span>Prinsip Pembelajaran Mendalam</span>
+        </h3>
+        <ul class="list-disc list-inside space-y-1 text-indigo-800">
+          <li><strong>Mindful:</strong> Peserta didik hadir penuh, sadar akan tujuan belajar.</li>
+          <li><strong>Meaningful:</strong> Mengaitkan konsep dengan kehidupan kontekstual nyata.</li>
+          <li><strong>Joyful:</strong> Pembelajaran positif, menantang, dan menggembirakan.</li>
+        </ul>
+      </div>
+
+    </section>
+
+    <!-- Right Column: Interactive Document & Preview Workspace -->
+    <section class="lg:col-span-7 space-y-4">
+      
+      <!-- Top Workspace Toolbar -->
+      <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg">
+          <button id="tabTableBtn" onclick="switchTab('table')" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-sm transition">
+            <i class="fa-solid fa-table border-r border-slate-200 pr-1.5 mr-1"></i> Tampilan Tabel
+          </button>
+          <button id="tabMarkdownBtn" onclick="switchTab('markdown')" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+            <i class="fa-solid fa-code border-r border-slate-200 pr-1.5 mr-1"></i> Teks Markdown
+          </button>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <button onclick="copyRpmMarkdown()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition flex items-center space-x-1">
+            <i class="fa-solid fa-copy"></i>
+            <span>Salin Text</span>
+          </button>
+          <button onclick="printRpmDocument()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow transition flex items-center space-x-1">
+            <i class="fa-solid fa-print"></i>
+            <span>Cetak / PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading State Overlay (Hidden by default) -->
+      <div id="loadingOverlay" class="hidden bg-white border border-indigo-100 rounded-xl p-8 shadow-sm text-center space-y-4">
+        <div class="inline-block p-4 bg-indigo-50 rounded-full text-indigo-600 animate-spin">
+          <i class="fa-solid fa-compact-disc text-3xl"></i>
+        </div>
+        <div>
+          <h3 class="font-semibold text-slate-800 text-base" id="loadingStatusTitle">Menyusun Rencana Pembelajaran Mendalam...</h3>
+          <p class="text-xs text-slate-500 mt-1" id="loadingStatusSub">Gemini AI sedang merancang komponen Mindful, Meaningful, & Joyful</p>
+        </div>
+        <div class="w-48 mx-auto bg-slate-200 h-1.5 rounded-full overflow-hidden">
+          <div class="bg-indigo-600 h-full animate-pulse w-3/4"></div>
+        </div>
+      </div>
+
+      <!-- MAIN RPM DISPLAY AREA -->
+      <div id="rpmRenderContainer" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-8 print-shadow-none">
+        <!-- Content will be injected dynamically -->
+      </div>
+
+      <!-- MARKDOWN RAW TEXT DISPLAY AREA (Hidden by default) -->
+      <div id="rpmMarkdownContainer" class="hidden bg-slate-900 text-slate-100 rounded-xl p-4 shadow-sm border border-slate-800">
+        <div class="flex justify-between items-center mb-2 pb-2 border-b border-slate-800 text-xs text-slate-400">
+          <span>Kode Format Markdown (Dapat Langsung Disalin ke Word/Docs)</span>
+          <button onclick="copyRpmMarkdown()" class="text-indigo-400 hover:text-indigo-300 font-medium">Salin Semua</button>
+        </div>
+        <pre id="markdownTextarea" class="text-xs font-mono leading-relaxed overflow-x-auto whitespace-pre-wrap p-2 text-indigo-200 max-h-[700px] custom-scrollbar"></pre>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Toast Message -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 ease-in-out bg-slate-900 text-white px-4 py-3 rounded-lg shadow-xl text-xs sm:text-sm flex items-center space-x-2 pointer-events-none">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastMsg">Pesan Toast</span>
+  </div>
+
+  <!-- API Key Modal -->
+  <div id="apiKeyModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-slate-800">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900 flex items-center space-x-2">
+          <i class="fa-solid fa-key text-indigo-600"></i>
+          <span>Pengaturan Gemini API Key</span>
+        </h3>
+        <button onclick="closeApiKeyModal()" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Masukkan Gemini API Key milik Anda jika ingin membuat RPM custom secara mandiri. Apabila dikosongkan, sistem akan otomatis menggunakan API Key bawaan Canvas runtime.
+      </p>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">API Key</label>
+        <input type="password" id="customApiKeyInput" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-xs" placeholder="AIzaSy...">
+      </div>
+      <div class="flex justify-end space-x-2 pt-2">
+        <button onclick="saveApiKey()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700 transition">
+          Simpan Key
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let userApiKey = localStorage.getItem('gemini_rpm_apikey') || '';
+    let currentRpmData = null;
+
+    // Default Math Grade 4 RPM Preset Data (as generated in previous turn)
+    const MATH_K4_PRESET = {
+      identifikasi: {
+        pesertaDidik: {
+          prasyarat: "Peserta didik telah memahami konsep nilai tempat (satuan, puluhan, ratusan) serta operasi penjumlahan dan pengurangan sederhana pada bilangan cacah hingga 1.000 (materi Kelas 3).",
+          ketertarikan: "Peserta didik menyukai aktivitas berbasis permainan (gamification), eksplorasi benda konkrit, serta manipulasi media visual/kinestetik. Mereka akrab dengan aktivitas ekonomi sehari-hari seperti belanja di kantin atau warung.",
+          kebutuhan: [
+            "Visual: Membutuhkan diagram nilai tempat, kartu angka berwarna, dan media manipulatif (blok Dienes/uang mainan).",
+            "Auditori: Membutuhkan penjelasan lisan, lagu matematika/yel-yel nilai tempat, dan diskusi kelompok.",
+            "Kinestetik: Membutuhkan simulasi peran (belanja) dan manipulasi alat peraga fisik.",
+            "Intervensi Khusus: Peserta didik dengan pemahaman lambat memerlukan pendampingan scaffolding pada dekomposisi nilai ribuan."
+          ]
+        },
+        materiPelajaran: {
+          jenisPengetahuan: "Pengetahuan konseptual (nilai tempat ribuan, konsep komposisi-dekomposisi), pengetahuan prosedural (membaca, menulis, membandingkan, dan mengurutkan bilangan hingga 10.000), serta pengetahuan faktual (lambang dan nama bilangan).",
+          keterkaitanKontekstual: "Penggunaan uang dalam transaksi jual-beli, perhitungan jumlah populasi/benda, serta membaca harga barang di supermarket/pasar.",
+          kompleksitas: "Sedang hingga Tinggi (membutuhkan kemampuan abstraksi transisi dari ratusan ke ribuan hingga 10.000 serta analisis nilai tempat).",
+          strukturMateri: "(1) Membaca & Menulis Bilangan → (2) Nilai Tempat (Ribuan, Ratusan, Puluhan, Satuan) → (3) Membandingkan & Mengurutkan → (4) Komposisi & Dekomposisi Bilangan.",
+          nilaiKarakter: "Kejujuran (transaksi belanja), ketelitian/kecermatan (menganalisis bilangan), dan rasa bersyukur atas ketertiban aturan matematika."
+        },
+        profilLulusan: [
+          "Penalaran Kritis: Menganalisis nilai tempat, membandingkan dua bilangan yang rumit, dan melakukan dekomposisi bilangan secara kontekstual.",
+          "Kreativitas: Menyusun/mengomposisikan susunan bilangan alternatif dalam aktivitas simulasi pasar digital/fisik.",
+          "Kolaborasi: Bekerja sama dalam kelompok untuk menyelesaikan tantangan dekomposisi dan simulasi transaksi."
+        ]
+      },
+      desain: {
+        capaianPembelajaran: "Peserta didik memiliki pemahaman dan intuisi bilangan (number sense) pada bilangan cacah sampai 10.000; membaca, menulis, membandingkan, dan mengurutkan bilangan; menentukan dan menggunakan nilai tempat; melakukan komposisi dan dekomposisi bilangan cacah sampai 10.000.",
+        lintasDisiplin: "Bahasa Indonesia (menulis nama bilangan secara ejaan baku) & Pendidikan Pancasila / IPS (konsep transaksi jual-beli, literasi finansial sederhana, dan norma kejujuran dalam berbelanja).",
+        tujuanPembelajaran: [
+          "Melalui media kantong nilai tempat, peserta didik dapat membaca dan menuliskan bilangan cacah sampai 10.000 secara tepat.",
+          "Melalui eksplorasi kartu bilangan, peserta didik dapat menentukan nilai tempat (ribuan, ratusan, puluhan, satuan) pada bilangan cacah hingga 10.000 dengan akurat.",
+          "Melalui kegiatan perbandingan harga kontekstual, peserta didik dapat membandingkan dan mengurutkan beberapa bilangan cacah sampai 10.000 secara benar.",
+          "Melalui tantangan 'Pabrik Bilangan', peserta didik dapat melakukan komposisi dan dekomposisi bilangan cacah sampai 10.000 dengan tepat."
+        ],
+        topikPembelajaran: "Eksplorasi Bilangan Cacah Sampai 10.000: Nilai Tempat, Pengurutan, dan Komposisi-Dekomposisi dalam Transaksi Nyata.",
+        praktikPedagogis: "Problem-Based Learning (PBL) dipadukan dengan Pembelajaran Berbasis Permainan (Game-Based Learning) dan pendekatan Concrete-Pictorial-Abstract (CPA).",
+        kemitraanPembelajaran: "Guru Seni (pembuatan kartu media), Orang Tua/Wali (pendampingan aktivitas mandiri Cek Label Harga di pasar/rumah), dan Petugas Kantin Sekolah (mitra simulasi transaksi).",
+        lingkunganPembelajaran: "Budaya Growth Mindset (kesalahan sebagai sarana belajar), Ruang fisik berkelompok (4-5 siswa) dengan Math Corner, dan media virtual Quizizz/Wordwall.",
+        pemanfaatanDigital: "Aplikasi kuis interaktif (Quizizz/Wordwall), Slide visual Canva/PowerPoint, serta Wheel of Names untuk pengacakan angka."
+      },
+      pengalamanBelajar: {
+        kegiatanAwal: {
+          orientasi: "Mindful: Guru membuka kelas dengan salam, berdoa bersama, dan melatih latihan pernapasan singkat (STOP Technique) selama 1 menit agar siswa fokus dan hadir penuh.",
+          iceBreaking: "Joyful: Tepuk 'Nilai Tempat' (Tepuk 1x = Satuan, Tepuk 2x = Puluhan, Tepuk 3x = Ratusan, Hentak Kaki = Ribuan). Guru menyebut angka, siswa merespons dengan gerakan.",
+          apersepsi: "Meaningful: Guru menayangkan gambar/video mini market yang menampilkan deretan label harga (contoh: Minyak Goreng Rp8.750, Susu Rp9.500).",
+          pemantik: [
+            "Pernahkah kalian melihat angka sebanyak empat digit di toko atau supermarket?",
+            "Manakah yang lebih mahal antara barang seharga Rp8.750 dan Rp9.500? Bagaimana kalian bisa langsung mengetahuinya?"
+          ]
+        },
+        kegiatanInti: {
+          memahami: "Prinsip: Mindful & Meaningful\n1. Eksplorasi Konsep: Peserta didik mengamati kartu angka (0–9) dan papan kantong nilai tempat (Ribuan, Ratusan, Puluhan, Satuan). Guru memperagakan bagaimana angka 7.452 terbentuk dari 7 ribuan, 4 ratusan, 5 puluhan, dan 2 satuan.\n2. Konstruksi Makna: Siswa dalam kelompok kecil mengambil 4 kartu angka secara acak dari kantong mistis, menyusunnya di tabel nilai tempat, kemudian berlatih membaca dan menuliskan bentuk panjangnya (4.325 = 4.000 + 300 + 20 + 5).\n3. Penguatan Nilai & Karakter: Siswa berdiskusi secara tenang dan teliti (mindful) mengenai pentingnya keakuratan membaca angka pada label harga agar tidak keliru saat bertransaksi.",
+          mengaplikasi: "Prinsip: Joyful & Meaningful\n1. Simulasi Pasar Mini (Tantangan Kelompok): Setiap kelompok menerima daftar 'Katalog Belanja Sekolah' berisi barang-barang beserta harganya (bilangan 1.000–10.000).\n2. Misi Komposisi & Dekomposisi:\n   - Tugas 1: Memilih 3 barang, lalu melakukan komposisi (menjumlahkan nilai tempat) untuk mengetahui total angka numerik harga.\n   - Tugas 2: Melakukan dekomposisi dengan menentukan berapa lembar uang Rp1.000, Rp100 (koin), Rp10, dan Rp1 yang dibutuhkan untuk membayar barang seharga Rp6.480 (6x1.000 + 4x100 + 8x10).\n3. Mengurutkan & Membandingkan: Kelompok mengurutkan produk belanjaan dari yang termurah hingga termahal serta mempresentasikan hasilnya di depan kelas.",
+          merefleksi: "Prinsip: Mindful\n1. Evaluasi Proses: Peserta didik merenungkan aktivitas yang telah dilakukan dengan menjawab Lembar Refleksi Diri (menggunakan ikon emoticon rasa percaya diri).\n2. Diskusi Metakognisi: Guru memfasilitasi refleksi bersama ('Strategi apa yang paling membantumu saat menentukan bilangan mana yang lebih besar?').\n3. Perencanaan Belajar Mandiri: Siswa mencatat strategi perbaikan untuk pembelajaran berikutnya ('Saya harus lebih teliti melihat digit paling depan/ribuan terlebih dahulu sebelum membandingkan')."
+        },
+        penutup: "Prinsip: Meaningful & Joyful\n1. Umpan Balik Konstruktif: Guru memberikan apresiasi terhadap kerja sama kelompok dan mengklarifikasi miskonsepsi yang ditemui selama kegiatan inti.\n2. Penyusunan Kesimpulan: Peserta didik secara bersama-sama menyimpulkan konsep utama: 'Untuk membandingkan bilangan 4 angka, bandingkan dulu nilai ribuannya, lalu ratusan, puluhan, dan satuannya.'\n3. Tindak Lanjut & Rencana Datang: Guru memberikan tantangan rumah yang menyenangkan ('Detektif Harga Rumah') di mana siswa mencatat 3 harga barang di rumah dan mendekomposisikannya. Kelas ditutup dengan salam dan tepuk semangat."
+      },
+      asesmen: {
+        asesmenAwal: "Fungsi: Mengetahui pemahaman prasyarat (nilai tempat ratusan dan membaca bilangan hingga 1.000).\nTeknik: Kuis Lisan Interaktif & Game Singkat (Quizizz/Wordwall).\nInstrumen: Lembar Soal Cepat Pilihan Ganda / Kartu Jawaban Ya-Tidak.",
+        asesmenProses: "Assessment as Learning (Penilaian Diri & Sejawat):\n- Teknik: Penilaian Sejawat dalam kelompok simulasi pasar.\n- Instrumen: Lembar Penilaian Sejawat (Ceklis: Keaktifan, Ketepatan membantu teman, Kerjasama).\n- Instrumen Penilaian Diri: Lembar Refleksi Diri 'Pohon Pemahamanku' (Checklist & emoticon).\n\nAssessment for Learning (Umpan Balik Guru):\n- Teknik: Observasi Kinerja Kelompok saat menyusun & mendekomposisi bilangan.\n- Instrumen: Lembar Observasi Perilaku Belajar & Rubrik Penilaian Unjuk Kerja.",
+        asesmenAkhir: "Fungsi: Mengukur pencapaian Tujuan Pembelajaran pada subbab bilangan.\nTeknik: Tes Tertulis & Penilaian Tugas Produk Unjuk Kerja ('Katalog Belanja & Dekomposisi Bilangan').\nInstrumen: Soal Tes Tertulis (Pilihan Ganda Kompleks & Isian Singkat) serta Rubrik Penilaian Produk Katalog."
+      },
+      rubrik: {
+        kinerja: [
+          {
+            indikator: "Nilai Tempat & Dekomposisi",
+            sb: "Sangat tepat menentukan nilai tempat ribuan hingga satuan dan mendekomposisi bilangan 4 digit tanpa kesalahan.",
+            b: "Tepat menentukan nilai tempat dan mendekomposisi bilangan, namun terdapat 1 kesalahan kecil.",
+            c: "Membutuhkan sedikit bantuan untuk menentukan nilai tempat pada digit ribuan/ratusan.",
+            pb: "Kesulitan menentukan nilai tempat dan melakukan dekomposisi meskipun telah dibimbing."
+          },
+          {
+            indikator: "Membandingkan & Mengurutkan",
+            sb: "Mengurutkan dan membandingkan 4-5 bilangan cacah hingga 10.000 dengan benar dan menjelaskan alasannya secara logis.",
+            b: "Mengurutkan dan membandingkan bilangan dengan benar, namun penjelasan kurang runtut.",
+            c: "Terdapat 1-2 kesalahan dalam mengurutkan bilangan cacah 4 digit.",
+            pb: "Banyak kesalahan dalam mengurutkan dan membandingkan bilangan."
+          },
+          {
+            indikator: "Kerja Sama & Kemitraan",
+            sb: "Sangat aktif berkolaborasi, mendengarkan pendapat teman, dan membantu anggota kelompok yang kesulitan.",
+            b: "Berpartisipasi aktif dan dapat bekerja sama dengan baik dalam kelompok.",
+            c: "Cukup aktif, namun kadang kurang berinteraksi atau dominan secara mandiri.",
+            pb: "Pasif dalam kelompok dan memerlukan dorongan intensif dari guru."
+          }
+        ],
+        produk: [
+          {
+            kriteria: "Kebenaran Transkripsi Bilangan",
+            s4: "Semua lambang bilangan 4 digit (sampai 10.000) dan nama bilangannya ditulis 100% tepat.",
+            s3: "Terdapat 1-2 kesalahan penulisan nama atau lambang bilangan.",
+            s2: "Terdapat 3-4 kesalahan penulisan nama atau lambang bilangan.",
+            s1: "Sebagian besar penulisan bilangan salah."
+          },
+          {
+            kriteria: "Kejelasan Bentuk Dekomposisi",
+            s4: "Menunjukkan representasi dekomposisi nilai tempat (Ribuan, Ratusan, Puluhan, Satuan) secara sangat rapi dan benar.",
+            s3: "Menunjukkan representasi dekomposisi dengan benar tetapi kurang rapi.",
+            s2: "Terdapat kesalahan pada analisis nilai tempat tertentu (misal: puluhan tertukar dengan ratusan).",
+            s1: "Konsep dekomposisi belum terlihat/salah total."
+          }
+        ],
+        penilaianDiri: [
+          "Saya dapat membaca dan menulis bilangan cacah sampai 10.000 dengan percaya diri.",
+          "Saya tahu perbedaan nilai tempat ribuan, ratusan, puluhan, dan satuan.",
+          "Saya dapat mendekomposisi bilangan (contoh: 3.450 = 3.000 + 400 + 50 + 0).",
+          "Saya senang dan terlibat aktif dalam kegiatan kelompok simulasi pasar mini."
+        ]
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      checkApiKeyStatus();
+      loadMathPreset();
+    });
+
+    function checkApiKeyStatus() {
+      const label = document.getElementById('apiKeyStatusLabel');
+      if (userApiKey) {
+        label.textContent = 'API Key Set';
+        label.classList.add('text-emerald-300');
+      } else {
+        label.textContent = 'API Key (Opsional)';
+      }
+    }
+
+    function openApiKeyModal() {
+      document.getElementById('customApiKeyInput').value = userApiKey;
+      document.getElementById('apiKeyModal').classList.remove('hidden');
+    }
+
+    function closeApiKeyModal() {
+      document.getElementById('apiKeyModal').classList.add('hidden');
+    }
+
+    function saveApiKey() {
+      userApiKey = document.getElementById('customApiKeyInput').value.trim();
+      localStorage.setItem('gemini_rpm_apikey', userApiKey);
+      checkApiKeyStatus();
+      closeApiKeyModal();
+      showToast('API Key tersimpan!');
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastMsg.textContent = message;
+      if (isError) {
+        toastIcon.className = 'fa-solid fa-triangle-exclamation text-rose-400';
+      } else {
+        toastIcon.className = 'fa-solid fa-circle-check text-emerald-400';
+      }
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    function loadMathPreset() {
+      document.getElementById('mapel').value = "Matematika";
+      document.getElementById('kelas').value = "Kelas 4 / SD";
+      document.getElementById('bab').value = "Bab 1";
+      document.getElementById('subbab').value = "Bilangan Cacah Sampai 10.000";
+      document.getElementById('cpText').value = "Memiliki pemahaman dan intuisi bilangan (number sense) pada bilangan cacah sampai 10.000; membaca, menulis, membandingkan, dan mengurutkan bilangan; menentukan dan menggunakan nilai tempat; melakukan komposisi dan dekomposisi bilangan cacah sampai 10.000.";
+      
+      currentRpmData = JSON.parse(JSON.stringify(MATH_K4_PRESET));
+      renderRpmDocument(currentRpmData);
+      showToast('Presens / Contoh Matematika K4 berhasil dimuat!');
+    }
+
+    function renderRpmDocument(data) {
+      const container = document.getElementById('rpmRenderContainer');
+      const mapel = document.getElementById('mapel').value;
+      const kelas = document.getElementById('kelas').value;
+      const bab = document.getElementById('bab').value;
+      const subbab = document.getElementById('subbab').value;
+
+      let html = `
+        <div class="border-b border-slate-200 pb-5 mb-6 text-center">
+          <span class="inline-block px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-full mb-2">DOKUMEN PENDIDIKAN</span>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 uppercase tracking-tight">Rencana Pembelajaran Mendalam (Deep Learning)</h1>
+          <p class="text-xs sm:text-sm text-slate-600 font-medium mt-1">
+            Mata Pelajaran: <span class="text-indigo-600 font-semibold">${mapel}</span> | Kelas/Jenjang: <span class="text-indigo-600 font-semibold">${kelas}</span> | ${bab}: <span class="text-indigo-600 font-semibold">${subbab}</span>
+          </p>
+          <div class="mt-2 flex justify-center space-x-2 text-[11px] font-medium text-slate-500">
+            <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded border border-emerald-200"><i class="fa-solid fa-leaf text-xs"></i> Mindful</span>
+            <span class="px-2 py-0.5 bg-blue-50 text-blue-700 rounded border border-blue-200"><i class="fa-solid fa-heart text-xs"></i> Meaningful</span>
+            <span class="px-2 py-0.5 bg-amber-50 text-amber-700 rounded border border-amber-200"><i class="fa-solid fa-face-smile text-xs"></i> Joyful</span>
+          </div>
+        </div>
+
+        <!-- MAIN TABLE RPM -->
+        <div class="overflow-x-auto rounded-lg border border-slate-300 shadow-sm">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead class="bg-indigo-900 text-white font-semibold">
+              <tr>
+                <th class="py-3 px-4 w-1/4 border-b border-indigo-800 uppercase tracking-wider text-xs">Komponen Pembelajaran</th>
+                <th class="py-3 px-4 w-3/4 border-b border-indigo-800 uppercase tracking-wider text-xs">Uraian Detail</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white">
+              
+              <!-- A. IDENTIFIKASI -->
+              <tr class="bg-slate-100 font-bold text-slate-900 border-t-2 border-indigo-500">
+                <td colspan="2" class="py-2.5 px-4 text-xs uppercase tracking-wide bg-indigo-50/70 text-indigo-950 flex items-center space-x-2">
+                  <i class="fa-solid fa-id-card text-indigo-600"></i>
+                  <span>A. IDENTIFIKASI PEMBELAJARAN</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">1. Peserta Didik</td>
+                <td class="py-3 px-4 text-slate-700 space-y-1.5 leading-relaxed">
+                  <p><strong>• Pengetahuan Prasyarat:</strong> ${data.identifikasi.pesertaDidik.prasyarat}</p>
+                  <p><strong>• Ketertarikan & Latar Belakang:</strong> ${data.identifikasi.pesertaDidik.ketertarikan}</p>
+                  <p><strong>• Kebutuhan Belajar:</strong></p>
+                  <ul class="list-disc list-inside pl-2 space-y-1 text-slate-600">
+                    ${data.identifikasi.pesertaDidik.kebutuhan.map(k => `<li>${k}</li>`).join('')}
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">2. Materi Pelajaran</td>
+                <td class="py-3 px-4 text-slate-700 space-y-1.5 leading-relaxed">
+                  <p><strong>• Jenis Pengetahuan:</strong> ${data.identifikasi.materiPelajaran.jenisPengetahuan}</p>
+                  <p><strong>• Keterkaitan Dunia Nyata:</strong> ${data.identifikasi.materiPelajaran.keterkaitanKontekstual}</p>
+                  <p><strong>• Tingkat Kompleksitas:</strong> ${data.identifikasi.materiPelajaran.kompleksitas}</p>
+                  <p><strong>• Struktur Materi:</strong> ${data.identifikasi.materiPelajaran.strukturMateri}</p>
+                  <p><strong>• Integrasi Nilai & Karakter:</strong> ${data.identifikasi.materiPelajaran.nilaiKarakter}</p>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">3. Profil Lulusan</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed">
+                  <ol class="list-decimal list-inside space-y-1">
+                    ${data.identifikasi.profilLulusan.map(p => `<li>${p}</li>`).join('')}
+                  </ol>
+                </td>
+              </tr>
+
+              <!-- B. DESAIN PEMBELAJARAN -->
+              <tr class="bg-slate-100 font-bold text-slate-900 border-t-2 border-indigo-500">
+                <td colspan="2" class="py-2.5 px-4 text-xs uppercase tracking-wide bg-indigo-50/70 text-indigo-950 flex items-center space-x-2">
+                  <i class="fa-solid fa-compass text-indigo-600"></i>
+                  <span>B. DESAIN PEMBELAJARAN</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">1. Capaian Pembelajaran</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed font-medium">${data.desain.capaianPembelajaran}</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">2. Lintas Disiplin Ilmu</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed">${data.desain.lintasDisiplin}</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">3. Tujuan Pembelajaran</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed">
+                  <ol class="list-decimal list-inside space-y-1">
+                    ${data.desain.tujuanPembelajaran.map(t => `<li>${t}</li>`).join('')}
+                  </ol>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">4. Topik Pembelajaran</td>
+                <td class="py-3 px-4 text-slate-700 font-medium leading-relaxed">${data.desain.topikPembelajaran}</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">5. Praktik Pedagogis</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed">${data.desain.praktikPedagogis}</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">6. Kemitraan Pembelajaran</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed">${data.desain.kemitraanPembelajaran}</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">7. Lingkungan Belajar</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed">${data.desain.lingkunganPembelajaran}</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">8. Pemanfaatan Digital</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed">${data.desain.pemanfaatanDigital}</td>
+              </tr>
+
+              <!-- C. PENGALAMAN BELAJAR -->
+              <tr class="bg-slate-100 font-bold text-slate-900 border-t-2 border-indigo-500">
+                <td colspan="2" class="py-2.5 px-4 text-xs uppercase tracking-wide bg-indigo-50/70 text-indigo-950 flex items-center space-x-2">
+                  <i class="fa-solid fa-person-running text-indigo-600"></i>
+                  <span>C. PENGALAMAN BELAJAR (TAHAPAN PEMBELAJARAN MENDALAM)</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">1. Kegiatan Awal</td>
+                <td class="py-3 px-4 text-slate-700 space-y-2 leading-relaxed">
+                  <p><strong>• Orientasi (Mindful):</strong> ${data.pengalamanBelajar.kegiatanAwal.orientasi}</p>
+                  <p><strong>• Ice Breaking (Joyful):</strong> ${data.pengalamanBelajar.kegiatanAwal.iceBreaking}</p>
+                  <p><strong>• Apersepsi (Meaningful):</strong> ${data.pengalamanBelajar.kegiatanAwal.apersepsi}</p>
+                  <div>
+                    <strong>• Pertanyaan Pemantik:</strong>
+                    <ul class="list-disc list-inside pl-2 space-y-0.5 text-slate-600">
+                      ${data.pengalamanBelajar.kegiatanAwal.pemantik.map(p => `<li><em>"${p}"</em></li>`).join('')}
+                    </ul>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">2. Kegiatan Inti</td>
+                <td class="py-3 px-4 text-slate-700 space-y-3 leading-relaxed">
+                  <div class="bg-blue-50/50 p-2.5 rounded-lg border border-blue-100">
+                    <span class="font-bold text-blue-900 block mb-1">a. Memahami</span>
+                    <p class="whitespace-pre-line text-xs sm:text-sm text-slate-700">${data.pengalamanBelajar.kegiatanInti.memahami}</p>
+                  </div>
+                  <div class="bg-emerald-50/50 p-2.5 rounded-lg border border-emerald-100">
+                    <span class="font-bold text-emerald-900 block mb-1">b. Mengaplikasi</span>
+                    <p class="whitespace-pre-line text-xs sm:text-sm text-slate-700">${data.pengalamanBelajar.kegiatanInti.mengaplikasi}</p>
+                  </div>
+                  <div class="bg-purple-50/50 p-2.5 rounded-lg border border-purple-100">
+                    <span class="font-bold text-purple-900 block mb-1">c. Merefleksi</span>
+                    <p class="whitespace-pre-line text-xs sm:text-sm text-slate-700">${data.pengalamanBelajar.kegiatanInti.merefleksi}</p>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">3. Penutup</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed whitespace-pre-line">${data.pengalamanBelajar.penutup}</td>
+              </tr>
+
+              <!-- D. ASESMEN -->
+              <tr class="bg-slate-100 font-bold text-slate-900 border-t-2 border-indigo-500">
+                <td colspan="2" class="py-2.5 px-4 text-xs uppercase tracking-wide bg-indigo-50/70 text-indigo-950 flex items-center space-x-2">
+                  <i class="fa-solid fa-clipboard-check text-indigo-600"></i>
+                  <span>D. ASESMEN PEMBELAJARAN</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">1. Asesmen Awal</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed whitespace-pre-line">${data.asesmen.asesmenAwal}</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">2. Asesmen Proses</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed whitespace-pre-line">${data.asesmen.asesmenProses}</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800 bg-slate-50/50 align-top">3. Asesmen Akhir</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed whitespace-pre-line">${data.asesmen.asesmenAkhir}</td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+
+        <!-- RUBRIK PENILAIAN SEPARATE SECTION -->
+        <div class="space-y-6 pt-4 page-break">
+          <div class="border-b border-slate-300 pb-2 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-900 uppercase flex items-center space-x-2">
+              <i class="fa-solid fa-list-check text-indigo-600"></i>
+              <span>Rubrik Penilaian Pembelajaran Mendalam</span>
+            </h2>
+            <span class="text-xs bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-full font-medium">Instrumen Terpisah</span>
+          </div>
+
+          <!-- 1. Rubrik Kinerja -->
+          <div class="space-y-2">
+            <h3 class="font-bold text-slate-800 text-xs sm:text-sm">1. Rubrik Asesmen Kinerja (Proses & Pengaplikasian Konsep)</h3>
+            <div class="overflow-x-auto rounded-lg border border-slate-300">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="bg-slate-800 text-white font-medium">
+                  <tr>
+                    <th class="py-2.5 px-3 border-r border-slate-700 w-1/5">Indikator</th>
+                    <th class="py-2.5 px-3 border-r border-slate-700 w-1/5 bg-emerald-900/40">Sangat Baik (4)</th>
+                    <th class="py-2.5 px-3 border-r border-slate-700 w-1/5 bg-blue-900/40">Baik (3)</th>
+                    <th class="py-2.5 px-3 border-r border-slate-700 w-1/5 bg-amber-900/40">Cukup (2)</th>
+                    <th class="py-2.5 px-3 w-1/5 bg-rose-900/40">Perlu Bimbingan (1)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${data.rubrik.kinerja.map(item => `
+                    <tr>
+                      <td class="py-2.5 px-3 font-semibold bg-slate-50">${item.indikator}</td>
+                      <td class="py-2.5 px-3 leading-relaxed">${item.sb}</td>
+                      <td class="py-2.5 px-3 leading-relaxed">${item.b}</td>
+                      <td class="py-2.5 px-3 leading-relaxed">${item.c}</td>
+                      <td class="py-2.5 px-3 leading-relaxed">${item.pb}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 2. Rubrik Produk -->
+          <div class="space-y-2">
+            <h3 class="font-bold text-slate-800 text-xs sm:text-sm">2. Rubrik Asesmen Produk / Karya</h3>
+            <div class="overflow-x-auto rounded-lg border border-slate-300">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="bg-slate-800 text-white font-medium">
+                  <tr>
+                    <th class="py-2.5 px-3 border-r border-slate-700 w-1/5">Kriteria</th>
+                    <th class="py-2.5 px-3 border-r border-slate-700 w-1/5">Skor 4 (Sangat Baik)</th>
+                    <th class="py-2.5 px-3 border-r border-slate-700 w-1/5">Skor 3 (Baik)</th>
+                    <th class="py-2.5 px-3 border-r border-slate-700 w-1/5">Skor 2 (Cukup)</th>
+                    <th class="py-2.5 px-3 w-1/5">Skor 1 (Perlu Bimbingan)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${data.rubrik.produk.map(item => `
+                    <tr>
+                      <td class="py-2.5 px-3 font-semibold bg-slate-50">${item.kriteria}</td>
+                      <td class="py-2.5 px-3 leading-relaxed">${item.s4}</td>
+                      <td class="py-2.5 px-3 leading-relaxed">${item.s3}</td>
+                      <td class="py-2.5 px-3 leading-relaxed">${item.s2}</td>
+                      <td class="py-2.5 px-3 leading-relaxed">${item.s1}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 3. Penilaian Diri -->
+          <div class="space-y-2">
+            <h3 class="font-bold text-slate-800 text-xs sm:text-sm">3. Lembar Penilaian Diri (Assessment as Learning)</h3>
+            <div class="overflow-x-auto rounded-lg border border-slate-300">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="bg-slate-100 font-semibold text-slate-800">
+                  <tr>
+                    <th class="py-2 px-3 border-b border-slate-300 w-12 text-center">No</th>
+                    <th class="py-2 px-3 border-b border-slate-300">Pernyataan Refleksi Diri</th>
+                    <th class="py-2 px-3 border-b border-slate-300 w-20 text-center">Ya 😄</th>
+                    <th class="py-2 px-3 border-b border-slate-300 w-24 text-center">Ragu 🤔</th>
+                    <th class="py-2 px-3 border-b border-slate-300 w-20 text-center">Tidak 🙁</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${data.rubrik.penilaianDiri.map((p, idx) => `
+                    <tr>
+                      <td class="py-2 px-3 text-center font-medium">${idx + 1}</td>
+                      <td class="py-2 px-3">${p}</td>
+                      <td class="py-2 px-3 text-center border-l border-slate-200"></td>
+                      <td class="py-2 px-3 text-center border-l border-slate-200"></td>
+                      <td class="py-2 px-3 text-center border-l border-slate-200"></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      `;
+
+      container.innerHTML = html;
+      updateMarkdownText(data);
+    }
+
+    function updateMarkdownText(data) {
+      const mapel = document.getElementById('mapel').value;
+      const kelas = document.getElementById('kelas').value;
+      const bab = document.getElementById('bab').value;
+      const subbab = document.getElementById('subbab').value;
+
+      let md = `# Rencana Pembelajaran Mendalam (Deep Learning)\n\n`;
+      md += `**Mata Pelajaran:** ${mapel}\n`;
+      md += `**Kelas / Jenjang:** ${kelas}\n`;
+      md += `**${bab}:** ${subbab}\n`;
+      md += `**Pendekatan:** Pembelajaran Mendalam (*Mindful, Meaningful, Joyful*)\n\n`;
+
+      md += `## Tabel Komponen Utama Pembelajaran Mendalam\n\n`;
+      md += `| Komponen Pembelajaran | Uraian Detail |\n`;
+      md += `| :--- | :--- |\n`;
+      md += `| **A. IDENTIFIKASI** | |\n`;
+      md += `| **1. Peserta Didik** | * **Pengetahuan Prasyarat:** ${data.identifikasi.pesertaDidik.prasyarat}<br>* **Ketertarikan & Latar Belakang:** ${data.identifikasi.pesertaDidik.ketertarikan}<br>* **Kebutuhan Belajar:** <br>${data.identifikasi.pesertaDidik.kebutuhan.map(k => '  - ' + k).join('<br>')} |\n`;
+      md += `| **2. Materi Pelajaran** | * **Jenis Pengetahuan:** ${data.identifikasi.materiPelajaran.jenisPengetahuan}<br>* **Keterkaitan Dunia Nyata:** ${data.identifikasi.materiPelajaran.keterkaitanKontekstual}<br>* **Tingkat Kompleksitas:** ${data.identifikasi.materiPelajaran.kompleksitas}<br>* **Struktur Materi:** ${data.identifikasi.materiPelajaran.strukturMateri}<br>* **Integrasi Nilai & Karakter:** ${data.identifikasi.materiPelajaran.nilaiKarakter} |\n`;
+      md += `| **3. Profil Lulusan** | ${data.identifikasi.profilLulusan.map((p, i) => `${i+1}. ${p}`).join('<br>')} |\n`;
+      
+      md += `| **B. DESAIN PEMBELAJARAN** | |\n`;
+      md += `| **1. Capaian Pembelajaran** | ${data.desain.capaianPembelajaran} |\n`;
+      md += `| **2. Lintas Disiplin** | ${data.desain.lintasDisiplin} |\n`;
+      md += `| **3. Tujuan Pembelajaran** | ${data.desain.tujuanPembelajaran.map((t, i) => `${i+1}. ${t}`).join('<br>')} |\n`;
+      md += `| **4. Topik Pembelajaran** | ${data.desain.topikPembelajaran} |\n`;
+      md += `| **5. Praktik Pedagogis** | ${data.desain.praktikPedagogis} |\n`;
+      md += `| **6. Kemitraan** | ${data.desain.kemitraanPembelajaran} |\n`;
+      md += `| **7. Lingkungan Belajar** | ${data.desain.lingkunganPembelajaran} |\n`;
+      md += `| **8. Pemanfaatan Digital** | ${data.desain.pemanfaatanDigital} |\n`;
+
+      md += `| **C. PENGALAMAN BELAJAR** | |\n`;
+      md += `| **1. Kegiatan Awal** | * **Orientasi (Mindful):** ${data.pengalamanBelajar.kegiatanAwal.orientasi}<br>* **Ice Breaking (Joyful):** ${data.pengalamanBelajar.kegiatanAwal.iceBreaking}<br>* **Apersepsi (Meaningful):** ${data.pengalamanBelajar.kegiatanAwal.apersepsi}<br>* **Pertanyaan Pemantik:** ${data.pengalamanBelajar.kegiatanAwal.pemantik.join('; ')} |\n`;
+      md += `| **2. Kegiatan Inti** | **a. Memahami:**<br>${data.pengalamanBelajar.kegiatanInti.memahami.replace(/\n/g, '<br>')}<br><br>**b. Mengaplikasi:**<br>${data.pengalamanBelajar.kegiatanInti.mengaplikasi.replace(/\n/g, '<br>')}<br><br>**c. Merefleksi:**<br>${data.pengalamanBelajar.kegiatanInti.merefleksi.replace(/\n/g, '<br>')} |\n`;
+      md += `| **3. Penutup** | ${data.pengalamanBelajar.penutup.replace(/\n/g, '<br>')} |\n`;
+
+      md += `| **D. ASESMEN** | |\n`;
+      md += `| **1. Asesmen Awal** | ${data.asesmen.asesmenAwal.replace(/\n/g, '<br>')} |\n`;
+      md += `| **2. Asesmen Proses** | ${data.asesmen.asesmenProses.replace(/\n/g, '<br>')} |\n`;
+      md += `| **3. Asesmen Akhir** | ${data.asesmen.asesmenAkhir.replace(/\n/g, '<br>')} |\n\n`;
+
+      md += `---\n\n### RUBRIK PENILAIAN PEMBELAJARAN MENDALAM\n\n`;
+      md += `#### 1. Rubrik Asesmen Kinerja\n\n`;
+      md += `| Indikator Penilaian | Sangat Baik (4) | Baik (3) | Cukup (2) | Perlu Bimbingan (1) |\n`;
+      md += `| :--- | :--- | :--- | :--- | :--- |\n`;
+      data.rubrik.kinerja.forEach(k => {
+        md += `| **${k.indikator}** | ${k.sb} | ${k.b} | ${k.c} | ${k.pb} |\n`;
+      });
+
+      document.getElementById('markdownTextarea').textContent = md;
+    }
+
+    function switchTab(tab) {
+      const renderCont = document.getElementById('rpmRenderContainer');
+      const mdCont = document.getElementById('rpmMarkdownContainer');
+      const tabTableBtn = document.getElementById('tabTableBtn');
+      const tabMDBtn = document.getElementById('tabMarkdownBtn');
+
+      if (tab === 'table') {
+        renderCont.classList.remove('hidden');
+        mdCont.classList.add('hidden');
+        tabTableBtn.className = "px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-sm transition";
+        tabMDBtn.className = "px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+      } else {
+        renderCont.classList.add('hidden');
+        mdCont.classList.remove('hidden');
+        tabMDBtn.className = "px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-sm transition";
+        tabTableBtn.className = "px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+      }
+    }
+
+    function copyRpmMarkdown() {
+      const text = document.getElementById('markdownTextarea').textContent;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('Teks Markdown berhasil disalin!');
+    }
+
+    function printRpmDocument() {
+      switchTab('table');
+      window.print();
+    }
+
+    function renderFromCurrentInputs() {
+      if (!currentRpmData) {
+        loadMathPreset();
+        return;
+      }
+      renderRpmDocument(currentRpmData);
+      showToast('Tampilan diperbarui!');
+    }
+
+    async function handleGenerateSubmit(event) {
+      event.preventDefault();
+
+      const mapel = document.getElementById('mapel').value;
+      const kelas = document.getElementById('kelas').value;
+      const bab = document.getElementById('bab').value;
+      const subbab = document.getElementById('subbab').value;
+      const cpText = document.getElementById('cpText').value;
+      const pedagogis = document.getElementById('pedagogis').value;
+
+      const checkedProfil = Array.from(document.querySelectorAll('input[name="profil"]:checked')).map(cb => cb.value);
+
+      const apiKey = userApiKey || "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `Anda adalah pakar pengembang Kurikulum Merdeka 2025/2026 dan praktisi Pembelajaran Mendalam (Deep Learning).
+Tugas Anda adalah membuat Rencana Pembelajaran Mendalam (RPM) yang utuh, kontekstual, dan mendalam berbasis prinsip Mindful, Meaningful, dan Joyful.
+Keluaran HARUS berupa JSON valid persis sesuai skema yang diminta.`;
+
+      const userPrompt = `Buatkan RPM Deep Learning untuk:
+- Mata Pelajaran: ${mapel}
+- Kelas/Jenjang: ${kelas}
+- Bab/Subbab: ${bab} - ${subbab}
+- Capaian Pembelajaran: ${cpText}
+- Profil Lulusan Target: ${checkedProfil.join(', ')}
+- Model Pedagogis: ${pedagogis}`;
+
+      const jsonSchema = {
+        type: "OBJECT",
+        properties: {
+          identifikasi: {
+            type: "OBJECT",
+            properties: {
+              pesertaDidik: {
+                type: "OBJECT",
+                properties: {
+                  prasyarat: { type: "STRING" },
+                  ketertarikan: { type: "STRING" },
+                  kebutuhan: { type: "ARRAY", items: { type: "STRING" } }
+                },
+                required: ["prasyarat", "ketertarikan", "kebutuhan"]
+              },
+              materiPelajaran: {
+                type: "OBJECT",
+                properties: {
+                  jenisPengetahuan: { type: "STRING" },
+                  keterkaitanKontekstual: { type: "STRING" },
+                  kompleksitas: { type: "STRING" },
+                  strukturMateri: { type: "STRING" },
+                  nilaiKarakter: { type: "STRING" }
+                },
+                required: ["jenisPengetahuan", "keterkaitanKontekstual", "kompleksitas", "strukturMateri", "nilaiKarakter"]
+              },
+              profilLulusan: { type: "ARRAY", items: { type: "STRING" } }
+            },
+            required: ["pesertaDidik", "materiPelajaran", "profilLulusan"]
+          },
+          desain: {
+            type: "OBJECT",
+            properties: {
+              capaianPembelajaran: { type: "STRING" },
+              lintasDisiplin: { type: "STRING" },
+              tujuanPembelajaran: { type: "ARRAY", items: { type: "STRING" } },
+              topikPembelajaran: { type: "STRING" },
+              praktikPedagogis: { type: "STRING" },
+              kemitraanPembelajaran: { type: "STRING" },
+              lingkunganPembelajaran: { type: "STRING" },
+              pemanfaatanDigital: { type: "STRING" }
+            },
+            required: ["capaianPembelajaran", "lintasDisiplin", "tujuanPembelajaran", "topikPembelajaran", "praktikPedagogis", "kemitraanPembelajaran", "lingkunganPembelajaran", "pemanfaatanDigital"]
+          },
+          pengalamanBelajar: {
+            type: "OBJECT",
+            properties: {
+              kegiatanAwal: {
+                type: "OBJECT",
+                properties: {
+                  orientasi: { type: "STRING" },
+                  iceBreaking: { type: "STRING" },
+                  apersepsi: { type: "STRING" },
+                  pemantik: { type: "ARRAY", items: { type: "STRING" } }
+                },
+                required: ["orientasi", "iceBreaking", "apersepsi", "pemantik"]
+              },
+              kegiatanInti: {
+                type: "OBJECT",
+                properties: {
+                  memahami: { type: "STRING" },
+                  mengaplikasi: { type: "STRING" },
+                  merefleksi: { type: "STRING" }
+                },
+                required: ["memahami", "mengaplikasi", "merefleksi"]
+              },
+              penutup: { type: "STRING" }
+            },
+            required: ["kegiatanAwal", "kegiatanInti", "penutup"]
+          },
+          asesmen: {
+            type: "OBJECT",
+            properties: {
+              asesmenAwal: { type: "STRING" },
+              asesmenProses: { type: "STRING" },
+              asesmenAkhir: { type: "STRING" }
+            },
+            required: ["asesmenAwal", "asesmenProses", "asesmenAkhir"]
+          },
+          rubrik: {
+            type: "OBJECT",
+            properties: {
+              kinerja: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    indikator: { type: "STRING" },
+                    sb: { type: "STRING" },
+                    b: { type: "STRING" },
+                    c: { type: "STRING" },
+                    pb: { type: "STRING" }
+                  },
+                  required: ["indikator", "sb", "b", "c", "pb"]
+                }
+              },
+              produk: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    kriteria: { type: "STRING" },
+                    s4: { type: "STRING" },
+                    s3: { type: "STRING" },
+                    s2: { type: "STRING" },
+                    s1: { type: "STRING" }
+                  },
+                  required: ["kriteria", "s4", "s3", "s2", "s1"]
+                }
+              },
+              penilaianDiri: { type: "ARRAY", items: { type: "STRING" } }
+            },
+            required: ["kinerja", "produk", "penilaianDiri"]
+          }
+        }
+      };
+
+      const payload = {
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: jsonSchema
+        }
+      };
+
+      // UI Loading state
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+      document.getElementById('rpmRenderContainer').classList.add('opacity-40');
+      document.getElementById('btnGenerateAi').disabled = true;
+
+      try {
+        let response = null;
+        let retries = 0;
+        const maxRetries = 3;
+        
+        while (retries < maxRetries) {
+          try {
+            response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (response.ok) break;
+          } catch (err) {
+            console.debug("Retry fetch...", retries);
+          }
+          retries++;
+          await new Promise(r => setTimeout(r, Math.pow(2, retries) * 1000));
+        }
+
+        if (!response || !response.ok) {
+          throw new Error("Gagal terhubung dengan layanan AI.");
+        }
+
+        const result = await response.json();
+        const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+        
+        if (!jsonText) {
+          throw new Error("Respon AI kosong atau tidak sesuai format.");
+        }
+
+        const generatedData = JSON.parse(jsonText);
+        currentRpmData = generatedData;
+        renderRpmDocument(currentRpmData);
+        showToast("RPM Deep Learning berhasil disusun oleh AI!");
+
+      } catch (error) {
+        console.error("Gemini API Error:", error);
+        showToast("Gagal menyusun RPM otomatis: " + error.message, true);
+      } finally {
+        document.getElementById('loadingOverlay').classList.add('hidden');
+        document.getElementById('rpmRenderContainer').classList.remove('opacity-40');
+        document.getElementById('btnGenerateAi').disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
